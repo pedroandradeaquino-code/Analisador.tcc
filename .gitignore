@@ -1,0 +1,30 @@
+# --- Artefatos de build do firmware -----------------------------------------
+dist/
+build/
+*.o
+*.elf
+*.bin
+*.hex
+*.ota
+*.map
+
+# --- Ambiente de desenvolvimento / editor ------------------------------------
+.vscode/
+.idea/
+*.code-workspace
+*.sublime-project
+*.sublime-work
+
+# --- Segredos e dados locais (NUNCA versionar credenciais) -------------------
+.env
+.env.*
+secrets.*
+credentials.*
+
+# --- Sistema operacional / SO --------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Logs locais ---------------------------------------------------------------
+*.log
