@@ -1,0 +1,46 @@
+# Arduino IDE
+*.ino.orig
+*.ino.c
+*.ino.cpp
+
+# PlatformIO
+.pio/
+.pioenvs/
+.piolibdeps/
+platformio.ini.bak
+
+# Build / temporários
+build/
+dist/
+*.hex
+*.bin
+*.elf
+*.map
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+*.exe
+
+# Sistema operacional / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs e dados locais (não versionar credenciais nem dumps do dispositivo)
+*.log
+logs.json
+history*.csv
+history*.json
+!imagens/*.jpg
+
+# Credenciais locais de Wi-Fi/MQTT (nunca commitar)
+wifi_config.h
+mqtt_config.h
+secrets.h
+config.h

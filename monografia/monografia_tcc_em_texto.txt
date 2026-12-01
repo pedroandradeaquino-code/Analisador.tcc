@@ -1,0 +1,530 @@
+CENTRO ESTADUAL DE EDUCAÇÃO TECNOLÓGICA “PAULA SOUZA”
+ETEC ARISTÓTELES FERREIRA
+Curso Técnico em Automação Industrial
+
+Autores:
+Marco Antônio Pandolfo Paz
+Pedro de Andrade Aquino Ribeiro
+Samuel de Souza Gracino
+Vitor Bonilha Ribeiro Evangelista
+Vitor Ribeiro Mariano
+
+Título: ANALISADOR E CONTROLADOR DE REDE ELÉTRICA COM INTERFACE WEB
+Local/Ano: Santos/SP - 2026
+
+Trabalho de Conclusão de Curso apresentado ao Curso Técnico em Automação Industrial da Etec Aristóteles Ferreira, orientado pelo Prof. Marcelo Luiz, como requisito parcial para obtenção do título de técnico em Automação Industrial.
+
+================================================================================
+DEDICATÓRIA
+================================================================================
+Aos nossos pais, que nunca mediram esforços para que chegássemos até aqui, e a todos que contribuíram com o nosso esforço ao longo desta jornada.
+
+================================================================================
+AGRADECIMENTOS
+================================================================================
+Agradecemos, primeiramente, aos nossos pais, pela dedicação e pela paciência que tiveram conosco, pelo apoio incondicional, pela compreensão nos momentos de ausência e pelo incentivo constante ao nosso trabalho.
+Agradecemos ao nosso orientador, Prof. Marcelo Luiz, pela orientação, pela disponibilidade e pelo apoio durante todo o desenvolvimento deste trabalho.
+Estendemos nossa gratidão aos demais professores do Curso Técnico em Automação Industrial da Etec Aristóteles Ferreira, que forneceram conhecimentos essenciais para a conclusão deste trabalho.
+Agradecemos, em especial, a Ugo Antônio da Paz, pai do integrante do grupo Marco Antônio Pandolfo Paz, que auxiliou o grupo na parte elétrica, na confecção da placa de circuito impresso, na parte eletrônica e na segurança elétrica.
+Agradecemos igualmente a Alexandre Pinto Mariano, pai do integrante do grupo Vitor Ribeiro Mariano, que auxiliou o grupo no planejamento e no desenvolvimento da maquete residencial, com ideias esclarecedoras e essenciais.
+
+================================================================================
+EPÍGRAFE
+================================================================================
+“As máquinas têm cálculo, nós temos compreensão. As máquinas têm instruções, nós temos propósito. As máquinas têm objetividade, nós temos paixão.”
+Garry Kasparov
+
+================================================================================
+RESUMO
+================================================================================
+Este Trabalho de Conclusão de Curso apresenta o desenvolvimento de um atuador e analisador de rede elétrica com monitoramento e controle remoto via internet. O dispositivo é capaz de medir e registrar parâmetros elétricos de uma rede monofásica, como tensão, corrente e consumo energético, transmitindo essas informações em tempo real para um servidor web acessível por meio de navegador ou dispositivo móvel. A comunicação entre o hardware e a plataforma web é realizada por meio de um processador Espressif (ESP32 DevKit V1, 30 pinos, Micro USB), que conecta o equipamento à rede Wi-Fi local e à internet. A interface web exibe gráficos de qualidade de rede e demais variáveis elétricas monitoradas, além de permitir configurar remotamente os limites de proteção que comandam o acionamento automático das cargas conectadas ao sistema. O controle também pode ser exercido localmente, por meio de botões físicos e um display integrado ao dispositivo. O projeto foi desenvolvido no contexto do curso técnico em Automação Industrial e demonstra a integração entre eletrônica, programação embarcada e tecnologias de Internet das Coisas (IoT) aplicadas à automação e eficiência energética.
+
+Palavras-chave: automação industrial; rede elétrica; monitoramento; ESP32; IoT.
+
+================================================================================
+ABSTRACT
+================================================================================
+This Course Completion Work presents the development of an electrical network actuator and analyzer with remote monitoring and control via the Internet. The device can measure and record electrical parameters of a single-phase power network, such as voltage, current, and energy consumption, transmitting this information in real time to a web server accessible through a web browser or mobile device. Communication between the hardware and the web platform is established through an Espressif processor (ESP32 DevKit V1, 30 pins, Micro USB), which connects the equipment to the local Wi-Fi network and the Internet. The web interface displays power quality graphs and other monitored electrical variables, while also allowing the remote configuration of the protection limits that automatically switch the connected loads. Control can also be performed locally through physical buttons and a display integrated into the device. The project was developed within the scope of the Industrial Automation Technical Course and demonstrates the integration of electronics, embedded programming, and Internet of Things (IoT) technologies applied to automation and energy efficiency.
+
+Keywords: industrial automation; electrical network; monitoring; ESP32; Internet of Things (IoT).
+
+================================================================================
+LISTA DE ILUSTRAÇÕES (FIGURAS)
+================================================================================
+Figura 1 – Parte de potência do protótipo, com proteção de PVC transparente sobre os componentes energizados (p. 17)
+Figura 2 – Diagrama de blocos do sistema (p. 18)
+Figura 3 – ESP32 DevKit V1 instalado no protótipo (p. 19)
+Figura 4 – Módulo sensor PZEM-004T (v3.0) (p. 21)
+Figura 5 – Módulo de detecção de passagem por zero (p. 21)
+Figura 6 – Módulo de relés de 8 canais (p. 22)
+Figura 7 – Contator CJX2-1201 (p. 22)
+Figura 8 – Painel de comando do protótipo (display LCD, botões e sinalizadores), separado da parte de potência (p. 24)
+Figura 9 – Display LCD 20x4 exibindo leitura do protótipo em operação (p. 25)
+Figura 10 – Simulação da interface web (dashboard) (p. 26)
+Figura 11 – Painel de proteção em operação normal (223 V) (p. 27)
+Figura 12 – Dashboard durante operação normal (p. 27)
+Figura 13 – Painel de proteção durante atuação por subtensão (197 V) (p. 28)
+Figura 14 – Dashboard durante atuação por subtensão (p. 28)
+Figura 15 – Painel de proteção durante atuação por sobretensão (231 V) (p. 29)
+Figura 16 – Dashboard durante atuação por sobretensão (p. 29)
+Figura 17 – Comparação entre o protótipo e o multímetro de referência (207 V) (p. 30)
+Figura 18 – Dashboard durante o ensaio de precisão (p. 30)
+Figura 19 – Interface web na aba Dashboard (p. 33)
+Figura 20 – Interface web na aba Proteções (p. 34)
+Figura 21 – Interface web na aba WiFi (p. 34)
+Figura 22 – Interface web na aba Logs (p. 35)
+Figura 23 – Interface web na aba Sistema (p. 36)
+Figura 24 – QR Code de acesso ao repositório do código-fonte do firmware (p. 47)
+
+================================================================================
+LISTA DE TABELAS
+================================================================================
+Tabela 1 – Comparação entre o protótipo e produtos disponíveis no mercado (p. 37)
+Tabela 2 – Componentes e custo estimado do protótipo (p. 42)
+
+================================================================================
+LISTA DE ABREVIATURAS E SIGLAS
+================================================================================
+ABNT – Associação Brasileira de Normas Técnicas
+AC – Corrente Alternada (Alternating Current)
+ADC – Conversor Analógico-Digital (Analog-to-Digital Converter)
+AJAX – JavaScript e XML Assíncronos (Asynchronous JavaScript and XML)
+ANEEL – Agência Nacional de Energia Elétrica
+AP – Ponto de Acesso (Access Point)
+API – Interface de Programação de Aplicações (Application Programming Interface)
+CPU – Unidade Central de Processamento (Central Processing Unit)
+CSS – Folhas de Estilo em Cascata (Cascading Style Sheets)
+ESP – Espressif Systems (fabricante do microcontrolador ESP32)
+GPIO – Porta de Entrada e Saída de Uso Geral (General Purpose Input/Output)
+HTML – Linguagem de Marcação de Hipertexto (HyperText Markup Language)
+HTTP – Protocolo de Transferência de Hipertexto (HyperText Transfer Protocol)
+HTTPS – Protocolo de Transferência de Hipertexto Seguro (HyperText Transfer Protocol Secure)
+I2C – Circuito Inter-Integrado (Inter-Integrated Circuit)
+IDE – Ambiente de Desenvolvimento Integrado (Integrated Development Environment)
+IoT – Internet das Coisas (Internet of Things)
+IP – Protocolo de Internet (Internet Protocol)
+LCD – Display de Cristal Líquido (Liquid Crystal Display)
+MAC – Controle de Acesso ao Meio (Media Access Control)
+MQTT – Message Queuing Telemetry Transport (protocolo de telemetria)
+NTP – Protocolo de Tempo de Rede (Network Time Protocol)
+PRODIST – Procedimentos de Distribuição de Energia Elétrica no Sistema Elétrico Nacional
+PVC – Policloreto de Vinila (Polyvinyl Chloride)
+PWM – Modulação por Largura de Pulso (Pulse Width Modulation)
+RMS – Valor Eficaz (Root Mean Square)
+RTU – Unidade Terminal Remota (Remote Terminal Unit)
+SPI – Interface Periférica Serial (Serial Peripheral Interface)
+SSID – Identificador do Conjunto de Serviço (Service Set Identifier)
+TCC – Trabalho de Conclusão de Curso
+TRIAC – Triodo para Corrente Alternada (Triode for Alternating Current)
+TTL – Lógica Transistor-Transistor (Transistor-Transistor Logic)
+UART – Transmissor/Receptor Assíncrono Universal (Universal Asynchronous Receiver/Transmitter)
+Wi-Fi – Wireless Fidelity
+
+================================================================================
+SUMÁRIO
+================================================================================
+1 INTRODUÇÃO (p. 11)
+  1.1 Tema (p. 11)
+  1.2 Justificativa (p. 11)
+  1.3 Problema de pesquisa (p. 11)
+  1.4 Hipóteses (p. 11)
+  1.5 Objetivos (p. 12)
+    1.5.1 Objetivo geral (p. 12)
+    1.5.2 Objetivos específicos (p. 12)
+  1.6 Metodologia (p. 12)
+  1.7 Referencial teórico (p. 13)
+2 DESENVOLVIMENTO (p. 16)
+  2.1 Arquitetura geral do sistema (p. 16)
+  2.2 Sensoriamento das grandezas elétricas (p. 19)
+  2.3 Controle das cargas e interface local (p. 21)
+  2.4 Interface web e comunicação em tempo real (p. 25)
+  2.5 Testes e resultados (p. 26)
+  2.6 Apresentação da interface web (p. 31)
+    2.6.1 Aba Dashboard (p. 31)
+    2.6.2 Aba Proteções (p. 33)
+    2.6.3 Aba WiFi (p. 34)
+    2.6.4 Aba Logs (p. 35)
+    2.6.5 Aba Sistema (p. 35)
+    2.6.6 Síntese da interface web (p. 36)
+  2.7 Comparação com produtos disponíveis no mercado (p. 36)
+3 CONSIDERAÇÕES FINAIS (p. 40)
+  3.1 Síntese do trabalho (p. 40)
+  3.2 Resultados obtidos (p. 40)
+  3.3 Componentes e custo estimado (p. 41)
+  3.4 Limitações identificadas (p. 42)
+  3.5 Recomendação para aplicações industriais (p. 43)
+  3.6 Propostas de trabalhos futuros (p. 43)
+  3.7 Cumprimento do objetivo geral (p. 44)
+REFERÊNCIAS (p. 45)
+APÊNDICES (p. 47)
+
+================================================================================
+1 INTRODUÇÃO
+================================================================================
+
+1.1 Tema
+O trabalho aborda o desenvolvimento de um atuador e analisador de rede elétrica monofásica de baixa tensão, com capacidade de medição de tensão e corrente, consumo, frequência, controle remoto e local de cargas elétricas, e visualização de dados em tempo real por meio de uma plataforma web.
+
+1.2 Justificativa
+Em ambientes industriais e residenciais, a baixa qualidade da energia elétrica e a falta de visibilidade sobre parâmetros reais representam problemas recorrentes e de impacto econômico significativo.
+Nesse contexto, a criação de um equipamento de baixo custo capaz de monitorar variáveis elétricas em tempo real, como tensão, corrente e consumo, e de possibilitar o acionamento remoto de cargas por meio da internet justifica-se tanto pela relevância prática quanto pela oportunidade de integrar os conhecimentos adquiridos ao longo do curso em um sistema funcional.
+
+1.3 Problema de pesquisa
+Como desenvolver um dispositivo capaz de monitorar parâmetros elétricos e controlar cargas em uma rede monofásica, permitindo operação local e remota de forma confiável para aplicações residenciais e industriais?
+
+1.4 Hipóteses
+A partir do problema proposto, levantam-se as seguintes hipóteses:
+a) É possível integrar sensores a um ESP32 para verificar parâmetros elétricos com precisão suficiente para aplicações de monitoramento;
+b) Uma interface web desenvolvida com tecnologias de fácil acesso pode exibir gráficos e históricos de parâmetros de forma clara e utilizável;
+c) O controle físico, via botões e display, e o remoto, via aplicação web, podem ser implementados de forma confiável e simultânea no mesmo dispositivo;
+d) O custo de fabricação do equipamento pode ser mantido acessível sem comprometer as funcionalidades propostas.
+
+1.5 Objetivos
+
+1.5.1 Objetivo geral
+Desenvolver um analisador de rede elétrica monofásica com capacidade de atuação sobre cargas. O equipamento deve conciliar acessibilidade econômica e desempenho técnico igual ou superior aos disponíveis em mercado; para isso, serão empregados componentes de custo reduzido sem comprometer a precisão, de modo que a solução proposta supere as limitações dos produtos de baixo custo do mercado atual. Além disso, serão implementadas funcionalidades como medição contínua, proteção e controle inteligente automático e configurável.
+
+1.5.2 Objetivos específicos
+a) Implementar a medição de parâmetros elétricos como tensão, corrente e consumo em tempo real por meio de sensores integrados ao ESP32;
+b) Desenvolver uma interface web para visualização de gráficos, históricos e configuração remota da proteção das cargas elétricas;
+c) Disponibilizar o projeto como código aberto, permitindo adaptações e melhorias pela comunidade;
+d) Possibilitar a operação simultânea para múltiplos clientes, diferenciando o equipamento das soluções atualmente presentes no mercado;
+e) Manter o custo de fabricação acessível sem renunciar às funcionalidades propostas;
+f) Implementar sistema de controle local por meio de botões físicos e display integrado ao dispositivo.
+
+1.6 Metodologia
+A pesquisa fundamenta-se em três etapas metodológicas, descritas a seguir.
+a) Revisão bibliográfica – Levantamento e análise da literatura técnica sobre redes elétricas monofásicas, abrangendo fundamentos, normas e tecnologias de monitoramento e automação;
+b) Desenvolvimento do sistema embarcado – Programação do ESP32, contemplando a lógica de controle, comunicação Wi-Fi e acionamento de atuadores, com firmware modular e otimizado;
+c) Avaliação experimental – Coleta e análise de dados relativos à precisão das medições, tempo de resposta do sistema e usabilidade da interface, com base em ensaios práticos e comparação com referências.
+
+1.7 Referencial teórico
+O referencial teórico deste trabalho apoia-se em três eixos principais: os fundamentos de sistemas embarcados conectados à internet (IoT), os princípios de medição de grandezas elétricas em redes de baixa tensão e os conceitos de desenvolvimento de interfaces web para monitoramento remoto.
+
+No âmbito dos sistemas embarcados, destaca-se o microcontrolador ESP32, desenvolvido pela Espressif Systems como sucessor do ESP8266 (ESPRESSIF SYSTEMS, 2026a). O módulo possui unidade de processamento de dois núcleos Tensilica Xtensa LX6, capaz de operar a até 240 MHz, além de conectividade Wi-Fi e Bluetooth integradas, o que o torna adequado para aplicações de Internet das Coisas que exigem processamento local combinado com comunicação em rede. A versão utilizada neste projeto, o ESP32 DevKit V1 de 30 pinos, disponibiliza múltiplas interfaces de entrada e saída, como portas de entrada e saída de uso geral (GPIO), conversor analógico-digital (ADC), modulação por largura de pulso (PWM), circuito inter-integrado (I2C), interface periférica serial (SPI) e transmissor/receptor assíncrono universal (UART), que permitem a integração de sensores, atuadores e módulos de comunicação em um único dispositivo de baixo custo. O manual de referência técnica do fabricante (ESPRESSIF SYSTEMS, 2026b) detalha ainda o funcionamento interno desses periféricos, utilizados na aquisição de sinais elétricos e no acionamento dos módulos de saída descritos na Seção 2.3.
+
+Para a medição das grandezas elétricas, a literatura técnica aponta os módulos da família PZEM-004T como solução consolidada em projetos de baixo custo. Esses módulos medem tensão, corrente, potência ativa, frequência, fator de potência e energia acumulada de cargas em corrente alternada, comunicando-se com o microcontrolador por meio de interface serial UART com lógica transistor-transistor (TTL), segundo o protocolo Modbus de unidade terminal remota (RTU). O modelo PZEM-004T (v3.0), adotado neste projeto, mede tensão entre 80 V e 260 V e corrente de até 100 A por meio de transformador de corrente externo, com exatidão declarada pelo fabricante de 0,5% para tensão, corrente e potência ativa (PEACEFAIR, 2021). Sua adoção em trabalhos acadêmicos e projetos de automação residencial evidencia a viabilidade de aliar precisão de medição a um custo de implementação reduzido, características centrais para os objetivos deste Trabalho de Conclusão de Curso (TCC).
+
+A literatura recente registra diversas iniciativas de monitoramento de energia elétrica baseadas nesse microcontrolador. Romancini et al. (2022) descrevem um medidor inteligente que utiliza um único ESP32 para adquirir tensão e corrente por meio dos sensores SCT-013 e ZMPT101B, aplicar filtros digitais de condicionamento do sinal e publicar os dados via protocolo Message Queuing Telemetry Transport (MQTT) para os serviços AWS IoT Core, DynamoDB e EC2; os autores relatam erro de medição inferior a 1% frente a instrumentos comerciais de referência. Em proposta semelhante, porém apoiada na plataforma ESP RainMaker da própria Espressif, Souza et al. (2024) combinam um ESP32-S3 a um conversor externo ADS1115 e a um sensor de efeito Hall ACS712 para medir tensão, corrente, potência e energia, disponibilizando o acionamento remoto de uma carga por meio de um relé; o protótipo apresentou desvios de até 3,3% em relação aos instrumentos de bancada. Já Silva (2021), em trabalho de conclusão de curso de Engenharia Elétrica pela Universidade Tecnológica Federal do Paraná, propõe um sistema residencial de controle e monitoramento com sensor de corrente não invasivo, expansão de saídas por meio do circuito integrado 74HC595 e interface web hospedada no próprio microcontrolador, com armazenamento histórico em planilha eletrônica na nuvem. Por fim, Munzlinger et al. (2025), em pesquisa conduzida em parceria entre a Unoesc e o Vellore Institute of Technology (Índia), utilizam o ESP32 para simular formas de onda de tensão com distorção harmônica e armazená-las de forma não volátil na memória flash do dispositivo, como etapa inicial de uma arquitetura maior voltada à qualidade de energia em redes elétricas inteligentes. Em conjunto, esses trabalhos confirmam a viabilidade do ESP32 como plataforma de aquisição e comunicação de baixo custo para monitoramento elétrico, ao mesmo tempo em que evidenciam variações relevantes de precisão conforme o sensor e o método de condicionamento de sinal escolhidos, ponto que este trabalho também avalia na Seção 2.5.
+
+No que se refere à interface web, a arquitetura predominante em projetos de IoT de pequeno porte combina um servidor embarcado no próprio microcontrolador com páginas em linguagem de marcação de hipertexto (HTML), folhas de estilo em cascata (CSS) e JavaScript, responsáveis pela apresentação de gráficos e comandos de acionamento. Neste projeto, optou-se por hospedar a interface diretamente no ESP32 por meio da biblioteca WebServer, nativa do núcleo Arduino para ESP32, eliminando a dependência de serviços externos e reduzindo a latência de resposta entre o dispositivo e o usuário.
+
+Quanto aos parâmetros que caracterizam a qualidade da energia elétrica no Brasil, a Agência Nacional de Energia Elétrica estabelece, por meio do Módulo 8 dos Procedimentos de Distribuição de Energia Elétrica no Sistema Elétrico Nacional (PRODIST), a terminologia, os indicadores e os valores de referência relativos à conformidade da tensão em regime permanente (ANEEL, 2021). Essas faixas de referência oferecem o embasamento normativo para a definição dos limites de subtensão e sobretensão que o protótipo deste trabalho utiliza para decidir quando desconectar a carga monitorada, detalhados nas Seções 2.5 e 2.6.2.
+
+================================================================================
+2 DESENVOLVIMENTO
+================================================================================
+
+2.1 Arquitetura geral do sistema
+O sistema desenvolvido, ilustrado nas Figuras 1 e 2, é organizado em três camadas que se comunicam entre si. A primeira é a camada de sensoriamento, responsável pela leitura das grandezas elétricas da rede monofásica por meio do módulo PZEM-004T e do detector de passagem por zero. A segunda é a camada de controle e comunicação, baseada no ESP32 DevKit V1 (Figura 3), que processa os dados recebidos do sensor, aciona o contator responsável pela carga e transmite as informações via Wi-Fi para os clientes conectados. A terceira é a camada de apresentação, composta pela interface web hospedada no próprio ESP32 e acessível por navegador ou dispositivo móvel dentro da rede local. As três camadas operam de forma integrada: o ESP32 centraliza a leitura de dados, a lógica de controle e o fornecimento da interface, dispensando qualquer servidor ou serviço externo.
+
+Internamente, o firmware distribui essas responsabilidades entre sete tarefas do FreeRTOS fixadas nos dois núcleos do ESP32: a tarefa principal concentra a máquina de estados de proteção, o servidor web e o cliente MQTT; tarefas dedicadas tratam, respectivamente, a leitura periódica do sensor PZEM, a detecção de passagem por zero, a atualização do display, a sinalização sonora, a leitura dos botões físicos e o processamento dos eventos gerados por eles. A Figura 2 sintetiza essa arquitetura, das grandezas de entrada até os canais de atuação e conectividade.
+
+Como o sistema opera conectado à rede elétrica de 220 V, o protótipo foi montado em uma caixa de painel elétrico de policloreto de vinila (PVC), dotada de proteção em chapa de PVC transparente. Essa proteção impede o contato direto do operador com as partes energizadas do circuito, como os bornes do contator e as conexões de potência, sem impedir a visualização dos componentes instalados no interior da caixa, conforme se observa nas fotografias do protótipo apresentadas neste trabalho. A caixa é dividida em dois lados (Figuras 1 e 8): em um ficam os componentes de potência e o ESP32, protegidos pela chapa de PVC transparente; no outro, o painel de comando, com display e botões, que pode ser operado sem contato com partes energizadas.
+
+[Imagem: Figura 1 – Parte de potência do protótipo, com proteção de PVC transparente sobre os componentes energizados. Fonte: os autores (2026)]
+
+[Imagem: Figura 2 – Diagrama de blocos do sistema. Fonte: elaborado pelos autores (2026)]
+Descrição do Diagrama de Blocos (Figura 2):
+- Entrada: Rede Elétrica CA 127/220V -> Sensoriamento: Sensor PZEM-004T v3.0 (Tensão, Corrente, Potência, Energia, Frequência, FP via UART RXD2/TXD2) e Detector de Zero-Cross (GPIO 34, interrupção, pulso).
+- Processamento - ESP32 (FreeRTOS, dual-core):
+  - Núcleo 1: tarefaZeroCross (ISR + temporização), tarefaPZEM (leitura periódica do sensor), tarefaBuzzer (sinalização sonora).
+  - Núcleo 0: tarefaPrincipal (máquina de estados, proteção, EEPROM/Prefs, Web/MQTT), tarefaBotoes (leitura + debounce).
+  - Mutexes de Proteção: @eventMutex | @prefsMutex | @buzzerMutex | @lcdMutex.
+- Saídas/Sub-sistemas:
+  - Interface Local (IHM): Botões Up / Down / Select; Display LCD I2C 20x4.
+  - Atuação: Relé 1 -> Relé 2 / Zero-Cross -> Lamp Subtensão -> Lamp Estável -> Lamp Sobrecarga -> Buzzer -> Carga / Circuito Protegido.
+  - Armazenamento: EEPROM (parâmetros, v_min/v_max/delay); Preferences (NVS) (configuração de rede); Buffer de Logs (RAM, 50 registros).
+  - Conectividade: Wi-Fi (STA / AP + Captive Portal) -> Servidor Web embarcado (dashboard, telemetria/status/comando/alarme) <-> Navegador do usuário; e Cliente MQTT -> Sincronização NTP <-> Broker MQTT.
+- Múltiplas Camadas de Proteção: Sobretensão | Subtensão | Sobrecarga | Zero-Cross | Temporizações | Histerese | Debounce | Watchdog (@mutex | @semaphore | @queue | @eventGroup).
+
+O ESP32 é um microcontrolador desenvolvido pela empresa Espressif, muito utilizado em projetos de eletrônica, automação e Internet das Coisas (IoT). Ele possui processador, memória e diversas entradas e saídas para controlar sensores, motores, relés, displays e outros componentes eletrônicos. Uma das principais vantagens do ESP32 é possuir conexão Wi-Fi e Bluetooth integrada, permitindo que dispositivos sejam controlados e monitorados por celulares, computadores ou pela internet. Além disso, ele pode ser programado utilizando ambientes como Arduino IDE (ambiente de desenvolvimento integrado) e ESP-IDF. Por ser compacto, versátil e ter um bom desempenho, o ESP32 é bastante utilizado em projetos de automação residencial, robótica, sistemas de monitoramento e equipamentos inteligentes.
+
+[Imagem: Figura 3 – ESP32 DevKit V1 instalado no protótipo. Fonte: os autores (2026)]
+
+2.2 Sensoriamento das grandezas elétricas
+A medição das grandezas elétricas é realizada pelo módulo PZEM-004T (Figura 4), sensor consolidado em projetos de monitoramento de baixo custo, conforme discutido na Seção 1.7. O módulo é conectado à rede monofásica por meio de um transformador de potencial (para leitura da tensão) e de um transformador de corrente do tipo toroidal (para leitura da corrente), sendo capaz de medir tensão, corrente, potência ativa, frequência, fator de potência e energia acumulada. A comunicação entre o PZEM-004T e o ESP32 ocorre por meio de interface serial UART/TTL (pinos RXD2/TXD2), segundo o protocolo Modbus RTU, utilizando a biblioteca PZEM004Tv30 para leitura periódica dos registradores do sensor: a tensão é lida em ciclos contínuos, com pausa de 20 ms entre leituras, e as demais grandezas (corrente, potência, energia, frequência e fator de potência) são lidas a cada oito ciclos.
+
+O modelo utilizado é a variante PZEM-004T (v3.0), que mede tensão entre 80 V e 260 V e corrente entre 0,02 A e 100 A por meio de transformador de corrente externo, com exatidão declarada pelo fabricante de 0,5% para tensão, corrente, potência ativa e energia, e de 1% para o fator de potência (PEACEFAIR, 2021). A leitura de passagem por zero da rede é realizada por um módulo dedicado baseado no optoacoplador H11AA1 (Figura 5), conectado à entrada GPIO 34 do ESP32 e tratado por interrupção de hardware. No firmware, esses pulsos são usados para verificar a presença da rede: havendo pulsos com intervalo inferior a 17 ms, inicia-se uma contagem de 10 s ao final da qual os dois relés vinculados a essa lógica são acionados; na ausência de pulsos, eles são desligados.
+
+O H11AA1 é um optoacoplador utilizado para detectar a passagem por zero de uma tensão alternada (AC). Ele possui isolamento elétrico entre o circuito de entrada e o circuito de saída, aumentando a segurança e permitindo que um microcontrolador, como o ESP32, detecte o momento em que a tensão da rede elétrica passa próxima de 0 V. O circuito de Zero Cross é muito utilizado em projetos de automação e controle de potência, principalmente para controlar relés de estado sólido, triodos para corrente alternada (TRIACs) e outros dispositivos que trabalham com corrente alternada. A detecção da passagem por zero ajuda a realizar o acionamento de forma mais controlada, reduzindo interferências e determinados picos de corrente.
+
+[Imagem: Figura 4 – Módulo sensor PZEM-004T (v3.0). Fonte: os autores (2026)]
+
+[Imagem: Figura 5 – Módulo de detecção de passagem por zero. Fonte: os autores (2026)]
+
+2.3 Controle das cargas e interface local
+O acionamento da carga é realizado por um contator, escolhido em razão de sua robustez para o chaveamento de cargas de maior potência em relação a um relé convencional. Como o GPIO do ESP32 não fornece corrente suficiente para energizar diretamente a bobina do contator, o acionamento é feito de forma indireta: o microcontrolador comanda um módulo de relés (Figura 6), cujos contatos fecham o circuito de alimentação da bobina do contator CJX2-1201 (Figura 7), um contator tripolar de potência com corrente nominal de 12 A. Esse arranjo isola eletricamente a lógica de baixa tensão do ESP32 do circuito de potência, reduzindo o risco de danos ao microcontrolador. O módulo utilizado disponibiliza oito canais de relé independentes, dos quais o firmware emprega seis: um para o acionamento do contator principal, dois vinculados à lógica de passagem por zero e três para a sinalização das condições de subtensão, tensão normal e sobretensão.
+
+[Imagem: Figura 6 – Módulo de relés de 8 canais. Fonte: os autores (2026)]
+
+[Imagem: Figura 7 – Contator CJX2-1201. Fonte: os autores (2026)]
+
+O liga e desliga da carga é automático e segue a máquina de estados de proteção do firmware. Com a carga desligada, o sistema verifica se a tensão está dentro dos limites mínimo e máximo e se a corrente não excede o limite configurado; estando tudo dentro da faixa, inicia a espera de religamento, ajustável de 0,5 a 120 minutos, com contagem regressiva no display e sinal sonoro, e ao final dela o relé do contator é acionado. Com a carga ligada, qualquer leitura fora dos limites — subtensão, sobretensão, sobrecorrente ou falha na leitura do sensor — desliga imediatamente o relé do contator e reinicia o processo. Durante a espera, o operador pode dispensá-la no painel local, pela opção “pular delay” do menu rápido, desde que tensão e corrente estejam dentro da faixa. O comando manual remoto de ligar e desligar o relé do contator pode ser feito pelo botão de acionamento do Dashboard da interface web (Seção 2.6.1) ou por mensagens MQTT.
+
+O dispositivo dispõe, ainda, de um painel de controle local, totalmente funcional, composto por três botões físicos — UP, DOWN e SELECT — e um display de cristal líquido (LCD) de 20 colunas por 4 linhas com interface I2C (Figura 9). O botão SELECT alterna entre a tela principal e o menu de configuração, e confirma a edição de um parâmetro; os botões UP e DOWN navegam entre os itens do menu ou incrementam e decrementam, em passos de 5 V, os limites de subtensão e sobretensão quando um parâmetro está em edição. A combinação UP+DOWN abre o menu rápido, que exibe o endereço de protocolo de internet (IP) do equipamento e permite pular a espera de religamento. Esse painel permite visualizar os parâmetros elétricos medidos e ajustar a proteção independentemente da conexão à interface web, garantindo a operação do sistema mesmo em caso de indisponibilidade da rede Wi-Fi.
+
+Por ser montado nessa caixa, o painel local (Figura 8) pode ser operado e consultado sem que o operador precise ter acesso às partes energizadas, que permanecem protegidas pela chapa de PVC transparente durante o funcionamento normal do equipamento.
+
+[Imagem: Figura 8 – Painel de comando do protótipo (display LCD, botões e sinalizadores), separado da parte de potência. Fonte: os autores (2026)]
+
+Tanto o painel local quanto a interface web têm acesso de leitura e escrita às mesmas variáveis de configuração, protegidas por mutex apenas para evitar condições de corrida entre tarefas do firmware; não há, atualmente, uma regra de prioridade entre os dois canais de comando — prevalece o último valor gravado, independentemente de sua origem.
+
+[Imagem: Figura 9 – Display LCD 20x4 exibindo leitura do protótipo em operação (TENSAO: 216 V, CORRENTE: 0.08 A, CONTATOR: LIGADO, SEL=CFG UP+DN=MENU). Fonte: os autores (2026)]
+
+2.4 Interface web e comunicação em tempo real
+A interface web é hospedada diretamente no ESP32, por meio da biblioteca WebServer nativa do núcleo Arduino para ESP32, dispensando qualquer servidor externo ou serviço de nuvem. As páginas, escritas em HTML, CSS e JavaScript puros, são armazenadas na memória do próprio microcontrolador e servidas aos clientes conectados à rede local.
+
+A atualização dos dados na página ocorre por meio de requisições periódicas via JavaScript e XML assíncronos (AJAX): as leituras elétricas são buscadas a cada 700 ms, os registros de log a cada 30 segundos, as informações do sistema a cada 60 segundos e o status da conexão Wi-Fi a cada 5 segundos. O servidor expõe as rotas /api/data, /api/config (leitura e gravação), /api/restart, /api/relay, /api/logs, /api/logs/clear, /api/history, /api/history/days, /api/sysinfo, /api/wifi/status, /api/wifi/scan, /api/wifi/save e /api/wifi/reset, consumidas por uma página única (single page application), ilustrada de forma simulada na Figura 10. A interface exibe, em tempo real, os valores de tensão, corrente, potência e consumo acumulado medidos pelo PZEM-004T, além de gráficos de qualidade de rede, e exibe o estado do relé principal e a condição da rede, espelhando o que é mostrado no display local, além de permitir ligar e desligar o contator por meio de um botão de acionamento.
+
+[Imagem: Figura 10 – Simulação da interface web (dashboard). Fonte: elaborado pelos autores a partir do firmware desenvolvido (2026), com dados ilustrativos]
+
+2.5 Testes e resultados
+Os ensaios foram realizados utilizando um variac (autotransformador variável) como fonte, permitindo ajustar manualmente a tensão aplicada ao protótipo, e um multímetro digital de valor eficaz verdadeiro (true RMS, do inglês Root Mean Square – RMS) (Minipa ET-2042E) como instrumento de referência para a leitura de tensão. Os limites de proteção (tensão mínima e máxima) foram configurados via interface local para cada ensaio, conforme descrito a seguir.
+
+Com a tensão da rede em 223 V — dentro da faixa de operação considerada normal —, o contator permaneceu ligado e a condição foi classificada como NORMAL tanto no display local quanto no dashboard (Figuras 11 e 12), confirmando que o sistema não atua indevidamente quando a tensão está dentro da faixa permitida.
+
+[Imagem: Figura 11 – Painel de proteção em operação normal (223 V). Fonte: os autores (2026)]
+
+[Imagem: Figura 12 – Dashboard durante operação normal. Fonte: elaborado pelos autores a partir do firmware desenvolvido (2026)]
+
+O acionamento da proteção por subtensão foi verificado configurando-se os limites em 200 V (mínimo) e 225 V (máximo). Partindo de uma tensão normal de aproximadamente 220 V, o variac foi ajustado para reduzir a tensão da rede até 197 V. Como esse valor ficou abaixo do limite mínimo configurado previamente, o firmware desligou o contator, confirmado tanto pelo display do protótipo quanto pelo dashboard (Figuras 13 e 14), que exibem a condição SUBTENSÃO e o relé principal desligado. O multímetro, posicionado no lado da carga, registrou tensão próxima de zero após o desligamento, evidenciando que o contator isolou efetivamente a carga da rede.
+
+[Imagem: Figura 13 – Painel de proteção durante atuação por subtensão (197 V). Fonte: os autores (2026)]
+
+[Imagem: Figura 14 – Dashboard durante atuação por subtensão. Fonte: elaborado pelos autores a partir do firmware desenvolvido (2026)]
+
+De forma análoga, o acionamento da proteção por sobretensão foi verificado com os limites configurados em 200 V (mínimo) e 220 V (máximo). Ao elevar a tensão do variac até 231 V — acima do limite máximo estabelecido previamente —, o firmware desligou o contator, confirmado pela condição SOBRETENSÃO exibida no display e no dashboard (Figuras 15 e 16). Novamente, o multímetro no lado da carga registrou tensão próxima de zero, confirmando a desconexão efetiva. Observou-se que o indicador “Qualidade da Rede” do dashboard, calculado apenas em função da proximidade da tensão a 230 V, não penaliza a sobretensão da mesma forma que a subtensão — um ponto a considerar em versões futuras do firmware.
+
+[Imagem: Figura 15 – Painel de proteção durante atuação por sobretensão (231 V). Fonte: os autores (2026)]
+
+[Imagem: Figura 16 – Dashboard durante atuação por sobretensão. Fonte: elaborado pelos autores a partir do firmware desenvolvido (2026)]
+
+Em ambos os ensaios de atuação (subtensão e sobretensão), o tempo de atuação do relé que comanda o contator, contado a partir da detecção da tensão fora da faixa configurada, foi inferior a 200 ms.
+
+Para validar a exatidão do sensor, a tensão fornecida pelo variac foi ajustada para um valor intermediário e medida simultaneamente pelo protótipo e pelo multímetro de referência no mesmo ponto do circuito. O multímetro indicou 207,2 V, enquanto o display do protótipo e o dashboard (Figuras 17 e 18) indicaram 207,0 V — uma diferença de 0,2 V (aproximadamente 0,1%), compatível com a exatidão de 0,5% declarada pelo fabricante do sensor (PEACEFAIR, 2021) e com a hipótese do item 1.4, alínea a).
+
+[Imagem: Figura 17 – Comparação entre o protótipo e o multímetro de referência (207 V). Fonte: os autores (2026)]
+
+[Imagem: Figura 18 – Dashboard durante o ensaio de precisão. Fonte: elaborado pelos autores a partir do firmware desenvolvido (2026)]
+
+Além da tensão, o protótipo realiza normalmente a leitura de corrente, potência ativa, frequência, fator de potência e energia acumulada, exibidas no display local e no dashboard. Para demonstrar essas grandezas em operação, na apresentação do trabalho será utilizada uma maquete de uma residência, na qual as cargas serão conectadas ao protótipo, permitindo acompanhar corrente e consumo em tempo real.
+
+Também foi avaliado o acesso simultâneo de múltiplos clientes à interface web. Em 25 de setembro de 2026, três celulares, com o navegador Google Chrome, foram conectados ao mesmo tempo ao ponto de acesso do ESP32 durante 5 minutos, período em que se verificaram a atuação do contator, a medição de tensão e o tempo de resposta da interface. Em quatro repetições, todos os clientes conseguiram atuar e desatuar o contator pelo botão da interface web, e o estado do contator exibido foi atualizado após cada comando. O sistema funcionou conforme o esperado, sem falhas registradas.
+
+2.6 Apresentação da interface web
+Após a realização dos testes descritos na Seção 2.5, apresenta-se nesta seção a interface web desenvolvida para o monitoramento e a configuração do sistema. Como a interface recebeu ajustes posteriores à etapa de ensaios, as telas aqui exibidas correspondem à versão final do firmware. A interface foi implementada em HTML, CSS e JavaScript e é hospedada diretamente no ESP32, dispensando servidores externos ou serviços de nuvem. Possui estrutura de página única, em que as funcionalidades são organizadas em abas e o usuário alterna entre as telas sem carregar nova página. Os dados são obtidos por requisições periódicas (AJAX) às rotas da interface de programação de aplicações (API) do firmware.
+
+O cabeçalho exibe o nome do equipamento e dois indicadores: o estado da conexão Wi-Fi e o tempo de operação (uptime). A navegação é feita por cinco abas: Dashboard, Proteções, WiFi, Logs e Sistema.
+
+2.6.1 Aba Dashboard
+A aba Dashboard é a tela principal da interface e concentra o monitoramento em tempo real (Figura 19). Seis cartões apresentam as grandezas medidas pelo sensor PZEM-004T: tensão, corrente, frequência, potência ativa, energia acumulada e fator de potência, atualizados a cada 700 ms.
+
+Abaixo, uma barra indica a qualidade da rede, calculada como o percentual da tensão medida em relação a uma referência de 230 V, limitado a 100%. A barra é verde acima de 70%, laranja entre 40% e 70% e vermelha abaixo de 40%. Uma linha informativa traz as tensões mínima e máxima registradas, o pico de corrente e a temperatura interna do microcontrolador. Quatro cartões mostram o estado do relé principal (ligado ou desligado), a condição do sistema (normal, subtensão, sobretensão, sobrecorrente ou falha de sensor), o estado da comunicação com o PZEM e o acionamento do contator, descrito a seguir.
+
+Dois gráficos exibem a tensão e a corrente em uma janela de 240 amostras, com linhas tracejadas indicando os limites configurados. O gráfico de tensão diferencia as condições de operação por cores (normal, subtensão, crítico e falha ou ausência de leitura) e permite consultar o valor, o estado e o horário de cada amostra ao passar o cursor ou tocar sobre a curva. O usuário também pode selecionar dias anteriores, quando há histórico gravado na memória do dispositivo, atualizar os dados ou pausar a atualização em tempo real.
+
+O cartão “Acionamento” reúne o botão que liga ou desliga o contator de forma remota (Figura 19). O rótulo do botão alterna conforme o estado do relé principal: exibe “DESLIGAR” quando o contator está ligado e “LIGAR” quando está desligado. A cada clique, a interface solicita a confirmação do operador antes de enviar o comando ao ESP32. O comando de ligar só é aceito pelo firmware se a tensão e a corrente estiverem dentro dos limites configurados; caso contrário, é recusado. O desligamento pela interface mantém o contator desligado, sem religamento automático, até que um novo comando de ligar seja enviado, e ambos os comandos são registrados na aba Logs.
+
+Dessa forma, o Dashboard reúne em uma única tela as informações necessárias para a supervisão do comportamento elétrico da instalação.
+
+[Imagem: Figura 19 – Interface web na aba Dashboard. Fonte: elaborado pelos autores a partir do firmware desenvolvido (2026)]
+
+2.6.2 Aba Proteções
+A aba Proteções é destinada à configuração dos parâmetros do sistema de proteção da carga (Figura 20). O usuário define a tensão mínima e a tensão máxima permitidas, ajustadas de 5 V em 5 V entre 50 V e 300 V, e o tempo de espera antes do religamento, em minutos, com passo de 0,5.
+
+Ao acionar o comando “Salvar Proteções”, os valores são validados na página e enviados ao ESP32. O firmware os arredonda, garante que o mínimo seja menor que o máximo e os grava na memória não volátil, de modo que sejam mantidos após o desligamento do equipamento. Quando a tensão ultrapassa os limites, o sistema desliga o contator, desconectando a carga e registrando a ocorrência. O religamento só ocorre depois que a tensão volta à faixa e o tempo de espera termina.
+
+A aba também disponibiliza o comando de reinicialização do ESP32, que grava os registros de eventos antes de reiniciar o dispositivo. O limite de corrente máxima não é editável por esta aba, sendo ajustado pelo painel local do protótipo.
+
+[Imagem: Figura 20 – Interface web na aba Proteções. Fonte: elaborado pelos autores a partir do firmware desenvolvido (2026)]
+
+2.6.3 Aba WiFi
+A aba WiFi gerencia a conexão do ESP32 à rede sem fio (Figura 21). Na parte superior são apresentados o estado da conexão, o nome da rede conectada e o endereço IP do dispositivo. Na parte inferior, o usuário informa o identificador do conjunto de serviço (SSID) e a senha da rede desejada, e há três comandos:
+a) Salvar e Conectar: armazena as credenciais e inicia a conexão sem reiniciar o equipamento, preservando o funcionamento da proteção durante a troca de rede;
+b) Escanear Redes: realiza a varredura das redes detectadas pelo ESP32 e lista até 25 delas com a intensidade do sinal. Ao selecionar uma rede, o campo SSID é preenchido automaticamente;
+c) Resetar para AP Mode: apaga as credenciais e faz o equipamento retornar ao modo de ponto de acesso (AP), possibilitando nova configuração.
+
+O modo de ponto de acesso também é ativado automaticamente quando três tentativas consecutivas de conexão falham.
+
+[Imagem: Figura 21 – Interface web na aba WiFi. Fonte: elaborado pelos autores a partir do firmware desenvolvido (2026)]
+
+2.6.4 Aba Logs
+A aba Logs apresenta os eventos registrados durante a operação, organizados em uma tabela com horário, severidade (INFO, WARN ou ERROR, identificadas por cores) e mensagem (Figura 22). Os registros incluem informações de funcionamento, alterações de configuração, conexão e reconexão à rede, alarmes de tensão e uso do menu do painel local.
+
+O firmware mantém os 30 registros mais recentes e os grava no sistema de arquivos LittleFS, de modo que permanecem disponíveis após reinicializações. O horário vem da sincronização pelo protocolo de tempo de rede (NTP). Antes de ela ocorrer, o registro usa o tempo desde a inicialização, o que explica as entradas indicadas como “Uptime” ou “--:--:--” na Figura 22. A interface oferece os comandos “Atualizar” e “Limpar Logs”, e a tabela é atualizada automaticamente a cada 30 segundos.
+
+[Imagem: Figura 22 – Interface web na aba Logs. Fonte: elaborado pelos autores a partir do firmware desenvolvido (2026)]
+
+2.6.5 Aba Sistema
+A aba Sistema apresenta informações técnicas do ESP32 (Figura 23): versão do firmware, modelo do chip, frequência da unidade central de processamento (CPU), memória heap livre, menor valor de heap já registrado, capacidade da memória flash, endereço de controle de acesso ao meio (MAC) e endereço IP. Esses dados, atualizados a cada 60 segundos, auxiliam no diagnóstico e no acompanhamento dos recursos disponíveis durante a execução do firmware.
+
+[Imagem: Figura 23 – Interface web na aba Sistema. Fonte: elaborado pelos autores a partir do firmware desenvolvido (2026)]
+
+2.6.6 Síntese da interface web
+A interface reúne, portanto, funções de monitoramento, configuração, comunicação e diagnóstico em uma única aplicação hospedada no próprio ESP32. A divisão em abas permite ao operador acessar de forma independente as medições, os parâmetros de proteção, as configurações de rede, os registros de eventos e as informações técnicas do equipamento.
+
+A interface também se integra ao controle local do protótipo, já que o painel físico e a página web compartilham as mesmas variáveis de configuração no firmware. O sistema oferece, assim, duas formas de interação com o equipamento, associadas à mesma lógica de funcionamento.
+
+2.7 Comparação com produtos disponíveis no mercado
+Para situar o protótipo frente às soluções comerciais, compararam-se quatro produtos disponíveis no mercado — o medidor de energia Shelly Pro EM-50, o monitor SONOFF POWCT, o interruptor medidor SONOFF POW Elite e um disjuntor inteligente Wi-Fi com medição, da plataforma Tuya, de 63 A — segundo oito critérios, dos quais sete constam na Tabela 1 e o custo é discutido adiante: faixa de tensão e corrente; grandezas medidas e exatidão; proteção contra subtensão e sobretensão; comando de contator ou carga externa; interface local e acesso remoto; histórico e registro de eventos; custo; e possibilidade de personalização. Os dados dos produtos comerciais foram extraídos das páginas de fabricantes e de varejistas consultadas em outubro de 2026 (SHELLY, 2026; SONOFF, 2026a; SONOFF, 2026b; XMART, 2026); quando uma informação não consta nessas páginas, a Tabela 1 a registra como “não informada”, o que não significa que o produto não a possua. As características do protótipo correspondem ao firmware e aos ensaios descritos neste trabalho.
+
+Tabela 1 – Comparação entre o protótipo e produtos disponíveis no mercado
+--------------------------------------------------------------------------------
+Critério: Faixa de tensão e corrente
+- Protótipo: 80–260 V; até 100 A (CT externo)
+- Shelly Pro EM-50: 100–260 V; 0–50 A
+- SONOFF POWCT: 100–240 V; 0–100 A (CT)
+- SONOFF POW Elite: 100–240 V; 16 A ou 20 A
+- Disjuntor Tuya 63 A: 90–300 V; 63 A
+
+Critério: Grandezas e exatidão
+- Protótipo: Tensão, corrente, potência, frequência, fator de potência e energia; 0,5%
+- Shelly Pro EM-50: Tensão, corrente, potências, fator de potência e energia; ±1% a ±2%
+- SONOFF POWCT: Energia consumida e injetada; exatidão não informada
+- SONOFF POW Elite: Potência, tensão, corrente e consumo; exatidão não informada
+- Disjuntor Tuya 63 A: Tensão, corrente e potência; exatidão não informada
+
+Critério: Subtensão e sobretensão
+- Protótipo: Sim, com limites configuráveis
+- Shelly Pro EM-50: Não informada
+- SONOFF POWCT: Não informada
+- SONOFF POW Elite: Limites de tensão, corrente e potência definidos pelo usuário
+- Disjuntor Tuya 63 A: Sim (também sobrecorrente e sobrecarga)
+
+Critério: Comando da carga
+- Protótipo: Relé e contator tripolar de 12 A
+- Shelly Pro EM-50: Saída a contato seco de 2 A
+- SONOFF POWCT: Contato seco de 2 A
+- SONOFF POW Elite: Relé interno de 16 A ou 20 A
+- Disjuntor Tuya 63 A: Disjuntor inteligente de 63 A
+
+Critério: Interface local e remota
+- Protótipo: Display LCD 20x4, botões, interface web no ESP32 e MQTT
+- Shelly Pro EM-50: Interface web, nuvem, MQTT e API; botão e indicadores luminosos
+- SONOFF POWCT: Aplicativo eWeLink CUBE; display não informado
+- SONOFF POW Elite: Display no aparelho e aplicativo eWeLink
+- Disjuntor Tuya 63 A: Aplicativo Tuya/Smart Life
+
+Critério: Histórico de dados
+- Protótipo: 240 amostras, arquivo diário (1 por minuto) e 30 eventos
+- Shelly Pro EM-50: Mínimo de 60 dias, resolução de 1 min
+- SONOFF POWCT: Horário, até 6 meses
+- SONOFF POW Elite: Horário, 6 meses
+- Disjuntor Tuya 63 A: Não informado
+
+Critério: Personalização
+- Protótipo: Código aberto
+- Shelly Pro EM-50: Scripts, webhooks e API
+- SONOFF POWCT: Integração Matter
+- SONOFF POW Elite: Aplicativo e comando de voz
+- Disjuntor Tuya 63 A: Limitada ao aplicativo
+--------------------------------------------------------------------------------
+Fonte: elaborado pelos autores a partir de Shelly (2026), Sonoff (2026a; 2026b), Xmart (2026) e do firmware desenvolvido (2026).
+
+Quanto à medição, o PZEM-004T (v3.0) do protótipo cobre tensão, corrente, potência ativa, frequência, fator de potência e energia, com exatidão declarada de 0,5% (PEACEFAIR, 2021), e o ensaio descrito na Seção 2.5 resultou em diferença de aproximadamente 0,1% em relação ao multímetro de referência. Entre os produtos comerciais, apenas o Shelly Pro EM-50 declara exatidão nas páginas consultadas: ±1% para tensão e corrente, com ±2% na faixa de 1 A a 5 A (SHELLY, 2026). A faixa de corrente de medição do protótipo, de até 100 A com transformador de corrente externo, equivale à do SONOFF POWCT e supera a do Shelly (50 A); a carga comandada, porém, fica limitada aos 12 A do contator CJX2-1201.
+
+A diferença mais relevante está na proteção e no comando da carga. Nas páginas consultadas, o Shelly Pro EM-50 e o SONOFF POWCT oferecem uma saída a contato seco de 2 A para acionar um contator externo, sem descrever proteção contra subtensão e sobretensão (SHELLY, 2026; SONOFF, 2026a); o SONOFF POW Elite permite definir limites de potência, tensão e corrente, mas não nomeia a proteção contra subtensão e sobretensão (SONOFF, 2026b); e apenas o disjuntor inteligente Tuya de 63 A informa essas proteções, além de sobrecarga e sobrecorrente (XMART, 2026). O protótipo reúne em um único equipamento a medição, a proteção por limites configuráveis de tensão (de 50 V a 300 V, em passos de 5 V) e de corrente, o religamento temporizado e o comando de um contator tripolar, com tempo de atuação inferior a 200 ms nos ensaios.
+
+No acesso local e remoto, o protótipo dispõe de display LCD com botões e de interface web hospedada no próprio ESP32, acessível sem conta em serviço de nuvem, além de telemetria e comandos por MQTT. Os produtos SONOFF e o disjuntor Tuya operam por meio de aplicativos do fabricante, ao passo que o Shelly oferece interface web integrada, nuvem, MQTT e API (SHELLY, 2026). Em histórico de dados, o protótipo é inferior: mantém 240 amostras em memória, um registro por minuto em arquivo diário e os 30 eventos mais recentes, enquanto o Shelly guarda ao menos 60 dias com resolução de um minuto e os SONOFF POWCT e POW Elite guardam dados horários por até seis meses, com exportação (SHELLY, 2026; SONOFF, 2026a; SONOFF, 2026b).
+
+Quanto ao custo, o protótipo foi estimado entre R$ 339,20 e R$ 569,20 (Seção 3.3). Os fabricantes anunciam preços promocionais de US$ 34,90 para o SONOFF POWCT e de US$ 16,90 para o SONOFF POW Elite, sem impostos e frete (SONOFF, 2026a; SONOFF, 2026b), e o grupo levantou, em varejista nacional, valor aproximado de R$ 684 (Pix) ou R$ 720 (preço de lista) para o Shelly Pro EM-50. Como os valores estão em moedas diferentes e não incluem impostos, frete e instalação, a comparação de preço é apenas indicativa; vale notar que os produtos de menor valor não descrevem a proteção contra subtensão e sobretensão que o protótipo oferece.
+
+Por fim, a principal vantagem do protótipo é a personalização: o código-fonte do firmware é aberto (Apêndice A), o que permite alterar a lógica de proteção, a interface e os protocolos e ampliar o sistema, por exemplo, com mais módulos PZEM-004T para uso em redes trifásicas, enquanto os produtos comerciais admitem apenas ajustes dentro dos recursos do fabricante, ainda que o Shelly ofereça scripts, webhooks e API. Em contrapartida, esses produtos são fabricados em série e contam com suporte do fabricante, ao passo que o protótipo é uma unidade única, não certificada e não submetida a ensaios de longa duração. Conclui-se que o protótipo não substitui integralmente os equipamentos comerciais, mas ocupa uma lacuna: protege e comanda uma carga monofásica com limites configuráveis, tem interface local e web próprias e código aberto.
+
+================================================================================
+3 CONSIDERAÇÕES FINAIS
+================================================================================
+
+3.1 Síntese do trabalho
+O presente trabalho teve como objetivo desenvolver um analisador e controlador de rede elétrica monofásica de baixa tensão, com capacidade de medição de grandezas elétricas, proteção contra subtensão, sobretensão, controle automático de cargas, com ajuste local e remoto dos limites de proteção por meio de uma interface web hospedada no próprio microcontrolador. Ao longo do desenvolvimento, buscou-se conciliar baixo custo de implementação, precisão de medição e usabilidade, características que se confirmaram viáveis nos ensaios realizados.
+
+3.2 Resultados obtidos
+Os resultados obtidos demonstram que o protótipo atende de forma satisfatória às demandas de uma rede monofásica residencial. O sistema de proteção atuou corretamente nos ensaios de subtensão (197 V) e sobretensão (231 V), desconectando a carga e sinalizando a condição no display local e no dashboard. O ensaio de precisão, realizado com multímetro true RMS como referência, apresentou diferença de apenas 0,2 V (aproximadamente 0,1%) em relação ao valor medido pelo multímetro de referência, resultado compatível com a exatidão declarada pelo fabricante do sensor PZEM-004T e que confirma a hipótese levantada na Seção 1.4. A interface web, hospedada diretamente no ESP32, mostrou-se funcional, responsiva e capaz de exibir gráficos, histórico e o estado da carga em tempo real, além de permitir a configuração remota da proteção, dispensando servidores externos ou serviços de nuvem. A comparação com produtos comerciais (Seção 2.7) mostrou que o protótipo reúne medição, proteção configurável, comando de contator, interface local e código aberto em um único equipamento, embora seja inferior em histórico de dados.
+
+Quanto às hipóteses formuladas na Seção 1.4, todas foram confirmadas. A hipótese a) foi confirmada, pois o PZEM-004T integrado ao ESP32 mediu tensão e frequência nos ensaios de subtensão, sobretensão e precisão (Seção 2.5), com diferença de 0,2 V (aproximadamente 0,1%) em relação ao multímetro de referência; corrente, potência ativa e energia foram medidas em ensaio preliminar, realizado apenas com o sensor e o ESP32, antes da montagem do protótipo. A hipótese b) foi confirmada, pois o dashboard hospedado no ESP32 apresentou as grandezas medidas, o estado da carga, gráficos e histórico em tempo real (Seção 2.6). A hipótese c) foi confirmada, pois o painel local, com display e botões físicos, e a interface web operaram no mesmo dispositivo e acionaram o contator, sem regra de prioridade entre os dois meios de controle (Seção 3.4). A hipótese d) foi confirmada, pois o custo estimado do protótipo (Seção 3.3) manteve-se acessível frente aos produtos comerciais comparados na Seção 2.7.
+
+Quanto aos objetivos específicos (Seção 1.5.2), a) a medição de tensão, corrente e consumo em tempo real foi implementada, conforme os ensaios da Seção 2.5; b) a interface web, com gráficos, históricos e configuração remota da proteção, foi desenvolvida (Seção 2.6); c) o projeto foi disponibilizado como código aberto, no repositório referenciado no Apêndice A; d) a operação simultânea de múltiplos clientes foi comprovada no ensaio descrito na Seção 2.5, no qual três celulares acessaram a interface ao mesmo tempo e todos conseguiram atuar e desatuar o contator pelo botão da interface; e) o custo de fabricação manteve-se acessível, sem renúncia às funcionalidades propostas (Seção 3.3); e f) o controle local foi implementado por meio de display e botões físicos (Figuras 8 e 9).
+
+3.3 Componentes e custo estimado
+Os componentes empregados na construção do protótipo, com as respectivas quantidades e preços estimados, são os seguintes (Tabela 2): um ESP32 DevKit V1, estimado entre R$ 40,00 e R$ 70,00; um módulo PZEM-004T (v3.0), com medição de 80 a 260 V e até 100 A, entre R$ 90,00 e R$ 150,00; um módulo com optoacoplador H11AA1, entre R$ 25,00 e R$ 60,00; um módulo de relés de 8 canais, entre R$ 40,00 e R$ 70,00; um contator CJX2-1201, tripolar, de 12 A, por R$ 49,20; um display LCD 20x4 com interface I2C, entre R$ 55,00 e R$ 90,00; uma fonte chaveada de 5 V e 6 A, entre R$ 30,00 e R$ 60,00; e uma chapa de PVC transparente, entre R$ 10,00 e R$ 20,00.
+
+Somados, os itens resultam em um custo total estimado entre R$ 339,20 e R$ 569,20. Esses valores correspondem aos preços de mercado; na aquisição efetiva dos componentes, o grupo obteve custo inferior ao informado, em razão de promoções.
+
+Tabela 2 – Componentes e custo estimado do protótipo
+--------------------------------------------------------------------------------
+- ESP32 DevKit V1 | Qtd: 1 | Custo estimado: R$ 40,00 a 70,00
+- Módulo PZEM-004T (v3.0) | Qtd: 1 | Custo estimado: R$ 90,00 a 150,00
+- Módulo com optoacoplador H11AA1 | Qtd: 1 | Custo estimado: R$ 25,00 a 60,00
+- Módulo de relés de 8 canais | Qtd: 1 | Custo estimado: R$ 40,00 a 70,00
+- Contator CJX2-1201 (tripolar, 12 A) | Qtd: 1 | Custo estimado: R$ 49,20
+- Display LCD 20x4 com interface I2C | Qtd: 1 | Custo estimado: R$ 55,00 a 90,00
+- Fonte chaveada de 5 V e 6 A | Qtd: 1 | Custo estimado: R$ 30,00 a 60,00
+- Chapa de PVC transparente | Qtd: 1 | Custo estimado: R$ 10,00 a 20,00
+TOTAL ESTIMADO: R$ 339,20 a 569,20
+--------------------------------------------------------------------------------
+Fonte: os autores (2026)
+
+3.4 Limitações identificadas
+Quanto às limitações identificadas, observou-se que não há, atualmente, uma regra de prioridade entre o controle local (botões e display) e o controle remoto (interface web): prevalece o último valor gravado, independentemente de sua origem. Essa característica, embora não comprometa o funcionamento do protótipo, pode gerar conflitos em aplicações com múltiplos operadores e é apontada como ponto de melhoria para versões futuras.
+
+Outra limitação decorre da alimentação do sistema, que é derivada da mesma entrada de rede que alimenta o contator. Assim, a retirada do equipamento da tomada, a atuação de um disjuntor a montante ou uma queda de energia desligam também o ESP32, o display e a interface web, que deixam de responder até o restabelecimento da rede. Nessa condição, o equipamento não consegue enviar alerta sobre a própria queda de energia, e os eventos ocorridos nos instantes anteriores ao desligamento podem não ter sido gravados, já que os registros de eventos são salvos no sistema de arquivos a cada 10 s e o histórico, a cada 1 min. Ao retornar a energia, o firmware reinicia com o relé do contator desligado e cumpre novamente o tempo de espera de religamento antes de reenergizar a carga.
+
+A frequência da rede também não é tratada como critério de proteção. O PZEM-004T (v3.0) mede a frequência na faixa de 45 Hz a 65 Hz, com resolução de 0,1 Hz (PEACEFAIR, 2021), e o valor é exibido no display e no dashboard, mas o firmware desarma o contator apenas por tensão fora dos limites, sobrecorrente ou falha de leitura do sensor. A lacuna é relevante porque o módulo mede a mesma rede que alimenta a fonte chaveada de 5 V do ESP32 e dos demais circuitos, e essa fonte permanece energizada mesmo com o contator aberto. Fontes chaveadas são especificadas para uma faixa de frequência de entrada, usualmente em torno de 47 Hz a 63 Hz. Em transformadores e indutores do estágio de entrada, o fluxo magnético é proporcional à razão entre a tensão e a frequência; assim, uma frequência abaixo da nominal, com a tensão mantida, eleva o fluxo, aproxima o núcleo da saturação e aumenta a corrente de magnetização e o aquecimento, o que pode danificar a fonte e provocar desligamentos ou comportamento errático do sistema. Como a abertura do contator protege somente a carga, a mitigação exige conferir a faixa de entrada da fonte na folha de dados do fabricante e adotar uma fonte de faixa ampla ou proteção a montante dela.
+
+A carga que pode ser comandada é limitada pelo contator CJX2-1201, de 12 A, embora o PZEM-004T com transformador de corrente externo meça até 100 A. Além disso, o limite de corrente máxima pode ser configurado até 100 A, valor superior à corrente nominal do contator, cabendo ao operador ajustá-lo de acordo com a carga conectada.
+
+A interface web é servida pelo protocolo de transferência de hipertexto (HTTP), sem autenticação nem criptografia, de modo que qualquer dispositivo conectado à mesma rede pode consultar os dados e alterar os limites de proteção; o modo de ponto de acesso, por sua vez, utiliza uma senha fixa definida no firmware.
+
+Por fim, os ensaios descritos na Seção 2.5 limitaram-se à variação de tensão com o variac e ao acesso simultâneo de três clientes à interface; o desarme por sobrecorrente, o comportamento diante de variações de frequência e a operação em regime prolongado não foram documentados neste trabalho.
+
+3.5 Recomendação para aplicações industriais
+Para aplicações industriais monofásicas, recomenda-se a adição de proteção contra sobretensão diretamente no módulo PZEM-004T, uma vez que ambientes industriais estão sujeitos a transientes e picos de tensão mais severos do que os encontrados em instalações residenciais. Essa medida aumentaria a robustez do equipamento e a vida útil do sensor, sem comprometer a arquitetura já desenvolvida.
+
+3.6 Propostas de trabalhos futuros
+Como propostas de trabalhos futuros, destacam-se: 
+a) a implementação de um banco de dados que permita o armazenamento estruturado das leituras e a geração automática de relatórios de consumo e qualidade de energia; 
+b) o desenvolvimento de um aplicativo móvel dedicado, em substituição à interface web, para facilitar o uso por parte do operador em campo; 
+c) a adição de mais sensores PZEM-004T, caso o sistema venha a ser aplicado em redes trifásicas; 
+d) a alimentação externa do ESP32, de modo que a interface web permaneça disponível mesmo em caso de queda total da rede elétrica monitorada;
+e) a inclusão de limites de frequência configuráveis na lógica de proteção, com desarme da carga quando a frequência medida pelo PZEM-004T sair da faixa admitida, e a adoção de uma fonte de alimentação de faixa ampla de frequência ou de proteção a montante dela;
+f) a implementação de autenticação e de comunicação criptografada por protocolo de transferência de hipertexto seguro (HTTPS) na interface web.
+
+3.7 Cumprimento do objetivo geral
+Por fim, conclui-se que o objetivo geral foi alcançado: o protótipo desenvolvido integra eletrônica, programação embarcada e tecnologias de Internet das Coisas de forma acessível e funcional, contribuindo para a automação e a eficiência energética em instalações de baixa tensão. O protótipo apresenta desempenho comparável ao dos equipamentos comerciais e custo acessível; em contrapartida, é maior e menos compacto que os concorrentes e inferior em histórico de dados (Seção 2.7), mas oferece maior versatilidade por ser de código aberto. O trabalho também evidencia o potencial do ESP32 como plataforma de baixo custo para aplicações de monitoramento e controle, ao mesmo tempo em que aponta caminhos concretos para evolução do sistema em versões futuras.
+
+================================================================================
+REFERÊNCIAS
+================================================================================
+AGÊNCIA NACIONAL DE ENERGIA ELÉTRICA. PRODIST Módulo 8 – Qualidade da Energia Elétrica. Revisão 12. Brasília: ANEEL, 2021. Disponível em: https://www.aneel.gov.br/modulo-8. Acesso em: 09 ago. 2026.
+
+ESPRESSIF SYSTEMS. ESP32-WROOM-32 Datasheet. Versão 3.7. Shanghai: Espressif Systems, 2026a. Disponível em: https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32_datasheet_en.pdf. Acesso em: 09 ago. 2026.
+
+ESPRESSIF SYSTEMS. ESP32 Technical Reference Manual. Versão 5.8. Shanghai: Espressif Systems, 2026b. Disponível em: https://www.espressif.com/sites/default/files/documentation/esp32_technical_reference_manual_en.pdf. Acesso em: 09 ago. 2026.
+
+MUNZLINGER, Isabela Cristina; S, Nakul; DETONI, Lucas Waldir Baptista; JANUÁRIO, Marconi; KAMARAJ, Jamuna; ANGALAESWARI, S. Desenvolvimento de um sistema embarcado com ESP32 para aquisição de sinais de qualidade de energia. Seminário de Iniciação Científica e Seminário Integrado de Ensino, Pesquisa e Extensão (SIEPE), Joaçaba, e38446, 2025. Disponível em: https://periodicos.unoesc.edu.br/siepe/article/view/38446. Acesso em: 09 ago. 2026.
+
+PEACEFAIR. PZEM-004T (v3.0) – User Manual. [S. l.]: Peacefair, 2021. Disponível em: https://innovatorsguru.com/wp-content/uploads/2019/06/PZEM-004T-V3.0-Datasheet-User-Manual.pdf. Acesso em: 21 ago. 2026.
+
+ROMANCINI, Eliel Marcos Rocha; ZANON, Vinícius Rodrigues; MORALES, Analúcia Schiaffino; OURIQUE, Fabrício de Oliveira; MORAES, Ricardo. Monitoramento inteligente do consumo de energia elétrica em residências utilizando recursos de IoT. In: COMPUTER ON THE BEACH, 13., 2022, Itajaí. Anais [...]. Itajaí: Universidade do Vale do Itajaí, 2022. p. 134-141. Disponível em: https://periodicos.univali.br/index.php/acotb/article/view/18743. Acesso em: 09 ago. 2026.
+
+SHELLY. Shelly Pro EM-50: documentação técnica. [S. l.]: Shelly, 2026. Disponível em: https://www.shelly.com/it/blogs/documentazione/shelly-pro-em-50-1. Acesso em: 26 out. 2026.
+
+SILVA, Saymon Rafael da Cunha. Sistema de monitoramento e controle de energia utilizando o microcontrolador ESP32. 2021. Trabalho de Conclusão de Curso (Bacharelado em Engenharia Elétrica) – Universidade Tecnológica Federal do Paraná, Ponta Grossa, 2021. Disponível em: https://repositorio.utfpr.edu.br/jspui/bitstream/1/29084/4/monitoramentocontroleenergiamicrocontrolador.pdf. Acesso em: 09 ago. 2026.
+
+SONOFF. SONOFF POW Ring Smart Power Meter (POWCT). Shenzhen: Sonoff, 2026a. Disponível em: https://sonoff.tech/pt-br/products/sonoff-pow-ring-smart-power-meter-powct. Acesso em: 26 out. 2026.
+
+SONOFF. SONOFF POW Elite Interruptor Medidor de Energia Inteligente (POWR316D/POWR320D). Shenzhen: Sonoff, 2026b. Disponível em: https://sonoff.tech/pt-br/products/sonoff-pow-elite-smart-power-meter-switch. Acesso em: 26 out. 2026.
+
+SOUZA, Vinicius F.; DINIZ, Ivando S.; LEMOS, Marilza A.; AZEVEDO, Rodrigo F. Sistema de medição de energia elétrica baseado em Internet das Coisas e ESP RainMaker para monitoramento e controle remotos. In: CONGRESSO BRASILEIRO DE AUTOMÁTICA, 2024. Anais [...]. [S. l.]: Sociedade Brasileira de Automática, 2024. Disponível em: https://www.sba.org.br/cba2024/papers/paper_272.pdf. Acesso em: 09 ago. 2026.
+
+XMART. Tuya WiFi smart circuit breaker with metering. [S. l.]: Xmart, 2026. Disponível em: https://www.xmart.jo/en/products/tuya-wifi-smart-circuit-breaker-with-metering. Acesso em: 26 out. 2026.
+
+================================================================================
+APÊNDICES
+================================================================================
+
+APÊNDICE A – Código-fonte do firmware (ESP32)
+O código-fonte do firmware, comentado, está disponibilizado no repositório abaixo (Figura 24):
+[Imagem: Figura 24 – QR Code de acesso ao repositório do código-fonte do firmware. Fonte: os autores (2026)]
+Disponível em: https://github.com/TCCESP32/Analisador.tcc.git. Acesso em: 05 out. 2026.
