@@ -202,7 +202,37 @@ Detalhes e protocolo em [docs/06-testes-e-resultados.md](docs/06-testes-e-result
 
 ## Figuras do protótipo
 
-As fotos estão em [imagens/](imagens/LEGENDA.md), nomeadas por figura (`figura-01-…jpg` … `figura-23-…jpg`), incluindo a parte de potência (Figura 1), ESP32 (Figura 3), PZEM (Figura 4), Zero Cross (Figura 5), relés (Figura 6), contator (Figura 7), painel de comando (Figura 8), LCD (Figura 9), ensaios (Figuras 11–17) e as 5 abas da interface (Figuras 19–23). As Figuras 2 (diagrama de blocos), 10, 14, 16, 18 e 24 não vieram como arquivos separados — veja a legenda para o que foi reaproveitado e o que falta inserir.
+Todas as imagens catalogadas em [imagens/LEGENDA.md](imagens/LEGENDA.md) (Figuras 2, 10, 14, 16, 18 e 24 não vieram como arquivos separados):
+
+### Hardware e montagem
+
+| Figura 1 — Parte de potência | Figura 3 — ESP32 DevKit V1 | Figura 4 — PZEM-004T v3.0 |
+| :---: | :---: | :---: |
+| ![Figura 1 — Parte de potência](imagens/figura-01-parte-potencia.jpg) | ![Figura 3 — ESP32 DevKit V1](imagens/figura-03-esp32-devkit-v1.jpg) | ![Figura 4 — PZEM-004T v3.0](imagens/figura-04-pzem-004t.jpg) |
+
+| Figura 5 — Zero Cross H11AA1 | Figura 6 — Relés 8 canais | Figura 7 — Contator CJX2-1201 |
+| :---: | :---: | :---: |
+| ![Figura 5 — Zero Cross H11AA1](imagens/figura-05-zero-cross-h11aa1.jpg) | ![Figura 6 — Relés 8 canais](imagens/figura-06-rele-8-canais.jpg) | ![Figura 7 — Contator CJX2-1201](imagens/figura-07-contator-cjx2-1201.jpg) |
+
+| Figura 8 — Painel de comando | Figura 9 — Display LCD 20×4 |
+| :---: | :---: |
+| ![Figura 8 — Painel de comando](imagens/figura-08-painel-comando.jpg) | ![Figura 9 — Display LCD 20×4](imagens/figura-09-display-lcd-20x4.jpg) |
+
+### Ensaios de bancada (§2.5)
+
+| Figura 11 — Operação normal (223 V) | Figura 13 — Subtensão (197 V) | Figura 15 — Sobretensão (231 V) | Figura 17 — Precisão (207 V) |
+| :---: | :---: | :---: | :---: |
+| ![Figura 11 — Operação normal](imagens/figura-11-painel-operacao-normal.jpg) | ![Figura 13 — Subtensão](imagens/figura-13-painel-subtensao.jpg) | ![Figura 15 — Sobretensão](imagens/figura-15-painel-sobretensao.jpg) | ![Figura 17 — Precisão](imagens/figura-17-precisao-multimetro.jpg) |
+
+### Interface web (§2.6)
+
+| Figura 12 — Dashboard (normal) | Figura 19 — Aba Dashboard | Figura 20 — Aba Proteções |
+| :---: | :---: | :---: |
+| ![Figura 12 — Dashboard em operação normal](imagens/figura-12-dashboard-operacao-normal.jpg) | ![Figura 19 — Aba Dashboard](imagens/figura-19-dashboard.jpg) | ![Figura 20 — Aba Proteções](imagens/figura-20-aba-protecoes.jpg) |
+
+| Figura 21 — Aba WiFi | Figura 22 — Aba Logs | Figura 23 — Aba Sistema |
+| :---: | :---: | :---: |
+| ![Figura 21 — Aba WiFi](imagens/figura-21-aba-wifi.jpg) | ![Figura 22 — Aba Logs](imagens/figura-22-aba-logs.jpg) | ![Figura 23 — Aba Sistema](imagens/figura-23-aba-sistema.jpg) |
 
 ## Limitações e trabalhos futuros (§3.4–§3.6)
 
